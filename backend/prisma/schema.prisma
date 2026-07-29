@@ -1,0 +1,185 @@
+// MVP schema for Activity coordination (Hyperlocal activities).
+// See: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ActivityType {
+  FLEXIBLE
+  DEPENDENT
+}
+
+enum ActivityStatus {
+  MATCHING
+  TEMP_GROUP
+  CONFIRMED
+  PUBLIC
+  LOCKED
+  PENDING_COMPLETION
+  COMPLETED
+  CANCELLED
+}
+
+enum ParticipantStatus {
+  JOINED
+  LEFT
+  ATTENDED
+}
+
+enum CommitmentStatus {
+  HELD
+  REFUNDED
+  FORFEITED
+}
+
+model User {
+  id       String @id @default(uuid())
+  name     String
+  email    String @unique
+  password String
+
+  // Current location (used for hyperlocal discovery).
+  lat Float
+  lng Float
+
+  trustScore Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  activities    Activity[]     @relation("ActivityCreatedBy")
+  participants  Participant[]
+  commitments   Commitment[]
+  decisionVotes DecisionVote[]
+  checkIns      CheckIn[]
+  messages      Message[]
+}
+
+model Activity {
+  id    String       @id @default(uuid())
+  title String
+  type  ActivityType
+
+  locationName String?
+  lat  Float
+  lng  Float
+  time DateTime
+
+  minPeople Int
+  maxPeople Int
+  status    ActivityStatus @default(MATCHING)
+
+  isTimeDecided     Boolean   @default(false)
+  isLocationDecided Boolean   @default(false)
+  decisionDeadline  DateTime?
+  geohash           String?
+
+  createdById String
+  createdBy   User   @relation("ActivityCreatedBy", fields: [createdById], references: [id])
+
+  participants  Participant[]
+  commitments   Commitment[]
+  decisionVotes DecisionVote[]
+  checkIns      CheckIn[]
+  messages      Message[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([lat, lng])
+  @@index([time])
+  @@index([geohash])
+  @@index([status])
+}
+
+model Participant {
+  id         String @id @default(uuid())
+  userId     String
+  activityId String
+
+  status    ParticipantStatus @default(JOINED)
+  committed Boolean           @default(false)
+  checkedIn Boolean           @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id])
+  activity Activity @relation(fields: [activityId], references: [id])
+
+  @@unique([userId, activityId])
+  @@index([activityId, userId])
+}
+
+model Commitment {
+  id         String @id @default(uuid())
+  userId     String
+  activityId String
+
+  // Amount is stored in minor units (e.g., cents) to avoid floating point drift.
+  amount Int
+  status CommitmentStatus @default(HELD)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id])
+  activity Activity @relation(fields: [activityId], references: [id])
+
+  @@unique([userId, activityId])
+  @@index([activityId])
+}
+
+model DecisionVote {
+  id                 String   @id @default(uuid())
+  activityId         String
+  userId             String
+  proposedTime       DateTime
+  proposedLocationName String
+  proposedLat        Float
+  proposedLng        Float
+  createdAt          DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  activity Activity @relation(fields: [activityId], references: [id])
+
+  @@index([activityId])
+  @@index([userId])
+}
+
+model CheckIn {
+  id            String   @id @default(uuid())
+  userId        String
+  activityId    String
+  lat           Float
+  lng           Float
+  verified      Boolean  @default(false)
+  peerValidated Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  activity Activity @relation(fields: [activityId], references: [id])
+
+  @@unique([userId, activityId])
+  @@index([activityId])
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  activityId String
+  userId     String
+  content    String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  activity Activity @relation(fields: [activityId], references: [id])
+
+  @@index([activityId])
+  @@index([createdAt])
+}
+

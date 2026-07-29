@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.checkinRouter = void 0;
+const express_1 = require("express");
+const checkin_controller_1 = require("../controllers/checkin.controller");
+const validateRequest_1 = require("../middleware/validateRequest");
+const validators_1 = require("../validators");
+const authStub_1 = require("../middleware/authStub");
+exports.checkinRouter = (0, express_1.Router)();
+exports.checkinRouter.post("/", authStub_1.authStub, (0, validateRequest_1.validateRequest)(validators_1.checkInSchema), checkin_controller_1.checkInHandler);
+exports.checkinRouter.post("/validate", authStub_1.authStub, (0, validateRequest_1.validateRequest)(validators_1.checkInValidateSchema), checkin_controller_1.peerValidateHandler);

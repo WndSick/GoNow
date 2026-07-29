@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.matchRouter = void 0;
+const express_1 = require("express");
+const matching_controller_1 = require("../controllers/matching.controller");
+const authStub_1 = require("../middleware/authStub");
+const validateRequest_1 = require("../middleware/validateRequest");
+const validators_1 = require("../validators");
+exports.matchRouter = (0, express_1.Router)();
+exports.matchRouter.post("/queue", authStub_1.authStub, (0, validateRequest_1.validateRequest)(validators_1.matchStartSchema), matching_controller_1.addToQueueHandler);
+exports.matchRouter.post("/find", authStub_1.authStub, (0, validateRequest_1.validateRequest)(validators_1.matchStartSchema), matching_controller_1.findMatchesHandler);

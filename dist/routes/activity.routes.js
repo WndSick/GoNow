@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.activityRouter = void 0;
+const express_1 = require("express");
+const activity_controller_1 = require("../controllers/activity.controller");
+const authStub_1 = require("../middleware/authStub");
+exports.activityRouter = (0, express_1.Router)();
+exports.activityRouter.post("/create", authStub_1.authStub, activity_controller_1.createActivityHandler);
+exports.activityRouter.post("/join", authStub_1.authStub, activity_controller_1.joinActivityHandler);
+exports.activityRouter.post("/leave", authStub_1.authStub, activity_controller_1.leaveActivityHandler);
+exports.activityRouter.get("/nearby", authStub_1.authStub, activity_controller_1.nearbyActivitiesHandler);

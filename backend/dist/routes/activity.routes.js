@@ -1,0 +1,25 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.activityRouter = void 0;
+const express_1 = require("express");
+const activity_controller_1 = require("../controllers/activity.controller");
+const decision_controller_1 = require("../controllers/decision.controller");
+const authStub_1 = require("../middleware/authStub");
+const validateRequest_1 = require("../middleware/validateRequest");
+const validators_1 = require("../validators");
+exports.activityRouter = (0, express_1.Router)();
+const noCache = (req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+};
+exports.activityRouter.post("/create", authStub_1.authStub, (0, validateRequest_1.validateRequest)(validators_1.createActivitySchema), activity_controller_1.createActivityHandler);
+exports.activityRouter.post("/join", authStub_1.authStub, (0, validateRequest_1.validateRequest)(validators_1.joinActivitySchema), activity_controller_1.joinActivityHandler);
+exports.activityRouter.post("/leave", authStub_1.authStub, (0, validateRequest_1.validateRequest)(validators_1.leaveActivitySchema), activity_controller_1.leaveActivityHandler);
+exports.activityRouter.get("/nearby", authStub_1.authStub, noCache, (0, validateRequest_1.validateRequest)(validators_1.nearbySchema), activity_controller_1.nearbyActivitiesHandler);
+exports.activityRouter.get("/history", authStub_1.authStub, activity_controller_1.getActivityHistoryHandler);
+exports.activityRouter.get("/boosted", authStub_1.authStub, activity_controller_1.getBoostedActivitiesHandler);
+exports.activityRouter.post("/:id/decision/vote", authStub_1.authStub, decision_controller_1.proposeDecisionHandler);
+exports.activityRouter.post("/:id/decision/finalize", authStub_1.authStub, decision_controller_1.finalizeDecisionHandler);
+exports.activityRouter.get("/:id/decisions", authStub_1.authStub, decision_controller_1.getDecisionsHandler);
+exports.activityRouter.get("/:id", authStub_1.authStub, noCache, activity_controller_1.getActivityByIdHandler);
+exports.activityRouter.get("/:id/messages", authStub_1.authStub, activity_controller_1.getMessagesHandler);
